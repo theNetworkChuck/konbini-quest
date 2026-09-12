@@ -5073,6 +5073,16 @@
     return NPCs.getPaydayBucket();
   };
 
+  // Testing hook: force holiday / matsuri bucket (Improvement #45)
+  // Usage: window.forceHolidayBucket('oshougatsu' | 'oomisoka' | 'setsubun' |
+  //   'valentine' | 'hinamatsuri' | 'whiteday' | 'golden_week' | 'tanabata' |
+  //   'obon' | 'tsukimi' | 'halloween' | 'christmas' | 'none' | null)
+  // 'none' forces the axis silent (no holiday), null clears back to real calendar.
+  window.forceHolidayBucket = (bucket) => {
+    NPCs.setHolidayOverride(bucket == null ? null : bucket);
+    return NPCs.getHolidayBucket();
+  };
+
   // Testing hook: force a daily-special banner (Improvement #40)
   window.forceDailySpecial = (opts) => {
     opts = opts || {};

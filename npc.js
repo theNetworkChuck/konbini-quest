@@ -5283,6 +5283,182 @@ const NPCs = (() => {
 
   const PAYDAY_BUBBLE_CHANCE = 0.20;
 
+  // ============ HOLIDAY / MATSURI AMBIENT LINES (Improvement #45) ============
+  // Fifth context axis. Japan's calendar is packed with holidays and matsuri
+  // that all show up in konbini merchandising: ehoumaki at setsubun, chocolate
+  // walls at valentine/whiteday, dango at tsukimi, KFC-and-cake at christmas,
+  // toshikoshi-soba at oomisoka, osechi at oshougatsu. Konbini is the everyday
+  // touchpoint for every one of these, so this vocabulary is one of the highest
+  // real-world payoffs a learner can bank -- and none of it appears in JLPT prep.
+  //
+  // The bucket is a function of month + day-of-month. Days that aren't near a
+  // recognized holiday return null; the picker then produces null and the outer
+  // ambient-bubble roll falls through to the next axis (personality pool).
+  // Meaning: this axis is silent for ~340 days a year and lively for the ~25
+  // days that matter, matching how holidays actually surface in konbini life.
+  //
+  // Bucket priority when dates overlap:
+  //   Dec 31            -> oomisoka (year-end takes priority over new-year eve)
+  //   Jan 1-3           -> oshougatsu
+  //   Feb 3             -> setsubun
+  //   Feb 14            -> valentine
+  //   Mar 3             -> hinamatsuri
+  //   Mar 14            -> whiteday
+  //   May 3-5           -> golden_week (kodomo-no-hi + GW umbrella)
+  //   Jul 7             -> tanabata
+  //   Aug 13-16         -> obon
+  //   Sep 14-16         -> tsukimi (approx; the real date shifts with lunar calendar)
+  //   Oct 30-31         -> halloween (JP tends to celebrate on the eve too)
+  //   Dec 23-25         -> christmas
+  const HOLIDAY_LINES = {
+    oshougatsu: [
+      { jp: 'あけましておめでとうございます', en: 'Happy New Year (formal)', romaji: 'akemashite omedetou gozaimasu' },
+      { jp: '今年もよろしく', en: 'Best regards this year too', romaji: 'kotoshi mo yoroshiku' },
+      { jp: '初詣行ってきた', en: 'Just got back from the first shrine visit', romaji: 'hatsumoude itte kita' },
+      { jp: 'お年玉もらった！', en: 'I got New Year money!', romaji: 'otoshidama moratta!' },
+      { jp: 'おせち飽きた…', en: 'Sick of osechi already...', romaji: 'osechi akita...' },
+      { jp: '年賀状書かなきゃ', en: 'Gotta write my New Year cards', romaji: 'nengajou kakanakya' },
+      { jp: '初売り行こう', en: 'Let us hit the New Year sales', romaji: 'hatsuuri ikou' },
+      { jp: 'コンビニでお雑煮買った', en: 'Grabbed some ozouni at the konbini', romaji: 'konbini de ozouni katta' },
+    ],
+    oomisoka: [
+      { jp: '今年もあと少し', en: 'Just a little more of this year left', romaji: 'kotoshi mo ato sukoshi' },
+      { jp: '年越しそば買った', en: 'Got my year-crossing soba', romaji: 'toshikoshi soba katta' },
+      { jp: '紅白見る？', en: 'You gonna watch Kohaku?', romaji: 'kouhaku miru?' },
+      { jp: '大晦日はやっぱコンビニ', en: 'Konbini is the vibe for New Year Eve', romaji: 'oomisoka wa yappa konbini' },
+      { jp: 'カウントダウンどこ行こう', en: 'Where should we do the countdown?', romaji: 'kauntodaun doko ikou' },
+      { jp: '除夜の鐘鳴るね', en: 'The temple bell will ring soon', romaji: 'joya no kane naru ne' },
+    ],
+    setsubun: [
+      { jp: '恵方巻き予約した？', en: 'Did you reserve your ehoumaki?', romaji: 'ehoumaki yoyaku shita?' },
+      { jp: '鬼は外、福は内！', en: 'Demons out, luck in!', romaji: 'oni wa soto, fuku wa uchi!' },
+      { jp: '豆まきするよ', en: 'Time for bean-throwing', romaji: 'mamemaki suru yo' },
+      { jp: '今年の恵方は…', en: 'This year lucky direction is...', romaji: 'kotoshi no ehou wa...' },
+      { jp: '節分だ！', en: 'It is Setsubun!', romaji: 'setsubun da!' },
+    ],
+    valentine: [
+      { jp: 'バレンタインだ！', en: 'It is Valentine\u2019s Day!', romaji: 'barentain da!' },
+      { jp: '本命チョコ渡した？', en: 'Did you give the real-love chocolate?', romaji: 'honmei choko watashita?' },
+      { jp: '義理チョコ買わなきゃ', en: 'Gotta buy the obligation chocolate', romaji: 'giri choko kawanakya' },
+      { jp: '手作りチョコに挑戦', en: 'Trying to make chocolate myself', romaji: 'tezukuri choko ni chousen' },
+      { jp: 'コンビニチョコ充実してる', en: 'The konbini chocolate lineup is stacked', romaji: 'konbini choko juujitsu shiteru' },
+    ],
+    hinamatsuri: [
+      { jp: 'ひな祭りだね', en: 'It is Girls\u2019 Day', romaji: 'hina-matsuri da ne' },
+      { jp: 'ひなあられ買った', en: 'I got hina-arare crackers', romaji: 'hina-arare katta' },
+      { jp: 'ちらし寿司作ろう', en: 'Let us make chirashi-zushi', romaji: 'chirashi zushi tsukurou' },
+      { jp: '桜餅の季節', en: 'Sakura-mochi season', romaji: 'sakura-mochi no kisetsu' },
+    ],
+    whiteday: [
+      { jp: 'ホワイトデーのお返し', en: 'The White Day return gift', romaji: 'howaito dee no okaeshi' },
+      { jp: '何返そうかな', en: 'What should I give back?', romaji: 'nani kaesou kana' },
+      { jp: 'マシュマロにしよう', en: 'Marshmallows it is', romaji: 'mashumaro ni shiyou' },
+      { jp: 'クッキー買ってきた', en: 'I bought some cookies', romaji: 'kukkii katte kita' },
+      { jp: 'コンビニで済ませちゃお', en: 'Just gonna handle it at the konbini', romaji: 'konbini de sumasechao' },
+    ],
+    golden_week: [
+      { jp: 'ゴールデンウィーク！', en: 'Golden Week!', romaji: 'gooruden wiiku!' },
+      { jp: 'GWどこ行く？', en: 'Where are you going for GW?', romaji: 'jii dabuyuu doko iku?' },
+      { jp: 'こどもの日だね', en: 'It is Children\u2019s Day', romaji: 'kodomo no hi da ne' },
+      { jp: '鯉のぼり上げた', en: 'We put up the carp streamers', romaji: 'koinobori ageta' },
+      { jp: '柏餅食べよう', en: 'Let us eat kashiwa-mochi', romaji: 'kashiwa-mochi tabeyou' },
+      { jp: '連休最高', en: 'Long weekends are the best', romaji: 'renkyuu saikou' },
+      { jp: '高速渋滞やばい', en: 'The highway traffic is brutal', romaji: 'kousoku juutai yabai' },
+    ],
+    tanabata: [
+      { jp: '七夕だ！', en: 'It is Tanabata!', romaji: 'tanabata da!' },
+      { jp: '短冊に願い書いた', en: 'Wrote my wish on a tanzaku', romaji: 'tanzaku ni negai kaita' },
+      { jp: '織姫と彦星', en: 'Orihime and Hikoboshi', romaji: 'orihime to hikoboshi' },
+      { jp: '星見えるかな', en: 'Wonder if we will see the stars', romaji: 'hoshi mieru kana' },
+      { jp: '笹の葉さらさら', en: 'The bamboo leaves rustle', romaji: 'sasa no ha sarasara' },
+    ],
+    obon: [
+      { jp: 'お盆休みだ', en: 'It is the Obon holiday', romaji: 'obon yasumi da' },
+      { jp: '実家帰る？', en: 'Heading back to your parents\u2019?', romaji: 'jikka kaeru?' },
+      { jp: '帰省ラッシュ', en: 'The going-home-for-holidays rush', romaji: 'kisei rasshu' },
+      { jp: '迎え火焚いた', en: 'We lit the welcoming fire', romaji: 'mukaebi taita' },
+      { jp: '送り火の日', en: 'Send-off-fire day', romaji: 'okuribi no hi' },
+      { jp: '盆踊りやってる', en: 'They are doing the Bon dance', romaji: 'bon odori yatteru' },
+      { jp: '花火大会楽しみ', en: 'Looking forward to the fireworks festival', romaji: 'hanabi taikai tanoshimi' },
+    ],
+    tsukimi: [
+      { jp: 'お月見だね', en: 'Time for moon-viewing', romaji: 'otsukimi da ne' },
+      { jp: '月見団子買った', en: 'Got the moon-viewing dango', romaji: 'tsukimi dango katta' },
+      { jp: '中秋の名月', en: 'The mid-autumn full moon', romaji: 'chuushuu no meigetsu' },
+      { jp: 'すすき飾ろう', en: 'Let us decorate with pampas grass', romaji: 'susuki kazarou' },
+      { jp: '月がきれいだね', en: 'The moon is beautiful', romaji: 'tsuki ga kirei da ne' },
+    ],
+    halloween: [
+      { jp: 'ハロウィンだ！', en: 'It is Halloween!', romaji: 'harowin da!' },
+      { jp: '仮装するの？', en: 'You dressing up?', romaji: 'kasou suru no?' },
+      { jp: 'かぼちゃスイーツ買お', en: 'Getting the pumpkin sweets', romaji: 'kabocha suiitsu kao' },
+      { jp: 'コンビニ限定パッケージ', en: 'Konbini-exclusive packaging', romaji: 'konbini gentei pakkeeji' },
+      { jp: '渋谷混んでるらしい', en: 'Shibuya is apparently packed', romaji: 'shibuya konderu rashii' },
+    ],
+    christmas: [
+      { jp: 'メリークリスマス！', en: 'Merry Christmas!', romaji: 'merii kurisumasu!' },
+      { jp: 'クリスマスケーキ予約した', en: 'I reserved the Christmas cake', romaji: 'kurisumasu keeki yoyaku shita' },
+      { jp: 'コンビニチキン美味しい', en: 'The konbini chicken is delicious', romaji: 'konbini chikin oishii' },
+      { jp: 'イルミネーションきれい', en: 'The illuminations are beautiful', romaji: 'iruminee-shon kirei' },
+      { jp: 'サンタさん来るかな', en: 'Wonder if Santa will come', romaji: 'santa-san kuru kana' },
+      { jp: '一人でクリスマス', en: 'Christmas alone (again)', romaji: 'hitori de kurisumasu' },
+    ],
+  };
+
+  // Test-hook override; values: any HOLIDAY_LINES key, 'none', or null.
+  // 'none' forces the axis to stay silent so tests can confirm the fallthrough
+  // to personality lines is intact. null clears the override (real calendar).
+  let _holidayOverride = null;
+
+  function setHolidayOverride(bucket) {
+    if (bucket === null || bucket === undefined) { _holidayOverride = null; return; }
+    if (bucket === 'none') { _holidayOverride = 'none'; return; }
+    if (Object.prototype.hasOwnProperty.call(HOLIDAY_LINES, bucket)) {
+      _holidayOverride = bucket;
+    }
+  }
+
+  function getHolidayBucket() {
+    if (_holidayOverride === 'none') return null;
+    if (_holidayOverride) return _holidayOverride;
+    let m, d;
+    try {
+      const now = new Date();
+      m = now.getMonth() + 1; // 1-12
+      d = now.getDate();      // 1-31
+    } catch (e) { return null; }
+    // Overlap priority: earlier entries win. Dec 31 must precede any Jan check.
+    if (m === 12 && d === 31) return 'oomisoka';
+    if (m === 1 && d >= 1 && d <= 3) return 'oshougatsu';
+    if (m === 2 && d === 3) return 'setsubun';
+    if (m === 2 && d === 14) return 'valentine';
+    if (m === 3 && d === 3) return 'hinamatsuri';
+    if (m === 3 && d === 14) return 'whiteday';
+    if (m === 5 && d >= 3 && d <= 5) return 'golden_week';
+    if (m === 7 && d === 7) return 'tanabata';
+    if (m === 8 && d >= 13 && d <= 16) return 'obon';
+    if (m === 9 && d >= 14 && d <= 16) return 'tsukimi';
+    if (m === 10 && d >= 30 && d <= 31) return 'halloween';
+    if (m === 12 && d >= 23 && d <= 25) return 'christmas';
+    return null;
+  }
+
+  function pickHolidayLine() {
+    const bucket = getHolidayBucket();
+    if (!bucket) return null;
+    const pool = HOLIDAY_LINES[bucket];
+    if (!pool || pool.length === 0) return null;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  // Higher per-roll chance than the other axes on purpose: this axis is null
+  // for ~340 days a year, so when we ARE inside a holiday window we want the
+  // matsuri vocabulary to actually surface rather than lose most rolls to the
+  // personality fallback. 0.35 keeps holidays lively without drowning out
+  // TOD / weather / day-type on the days they overlap (New Year's morning is
+  // still weekend + morning + payday_week + oshougatsu simultaneously).
+  const HOLIDAY_BUBBLE_CHANCE = 0.35;
+
   function updateAmbientBubbles(dt) {
     const streetNPCs = getNPCsOnMap(0);
     for (let i = 0; i < streetNPCs.length; i++) {
@@ -5322,7 +5498,15 @@ const NPCs = (() => {
           const dayTypeChance = isCoach ? DAY_TYPE_BUBBLE_CHANCE * 0.5 : DAY_TYPE_BUBBLE_CHANCE;
 
           let picked = null;
-          if (Math.random() < timeOfDayChance) {
+          // Improvement #45: holiday / matsuri flavor. Checked FIRST so matsuri
+          // vocabulary takes precedence on the ~25 days a year that qualify.
+          // Non-holiday days: pickHolidayLine returns null so this stage is a
+          // no-op and the other axes still roll normally.
+          const holidayChance = isCoach ? HOLIDAY_BUBBLE_CHANCE * 0.5 : HOLIDAY_BUBBLE_CHANCE;
+          if (Math.random() < holidayChance) {
+            picked = pickHolidayLine();
+          }
+          if (!picked && Math.random() < timeOfDayChance) {
             picked = pickTimeOfDayLine();
           }
           // Weather pool checked next -- read the current weather type from the
@@ -5619,6 +5803,11 @@ const NPCs = (() => {
     getPaydayBucket,
     pickPaydayLine,
     setPaydayOverride,
+    // Holiday / matsuri ambient lines (Improvement #45)
+    HOLIDAY_LINES,
+    getHolidayBucket,
+    pickHolidayLine,
+    setHolidayOverride,
     getAmbientBubble,
     // Save / Load system
     saveGame,
