@@ -289,7 +289,7 @@ const GameAudio = (() => {
   function isRainPlaying() { return rainActive; }
 
   // === ElevenLabs Real Japanese Voice System ===
-  const ELEVENLABS_API_KEY = 'sk_fdc4e35db2ff37ef0b2286d05c744a2e15e753be1c1778e4';
+  const ELEVENLABS_API_KEY = ''; // never commit a key; empty uses the browser's own Japanese voice
   // Hanako - young conversational Japanese female (standard accent)
   const ELEVENLABS_VOICE_ID = 'IIUvcn96WSMnC5WxNypI';
   const ELEVENLABS_MODEL = 'eleven_multilingual_v2';
@@ -299,10 +299,11 @@ const GameAudio = (() => {
   const voiceCache = new Map();
   let currentVoiceAudio = null; // track current playing Audio element
   let voiceFetchInFlight = new Set(); // prevent duplicate fetches
-  let elevenLabsAvailable = true; // set false on persistent failures
+  let elevenLabsAvailable = ELEVENLABS_API_KEY !== ''; // set false on persistent failures
 
   // Fetch audio from ElevenLabs and cache it
   async function fetchVoiceAudio(text) {
+    if (!elevenLabsAvailable) return null;
     // Return cached version if available
     if (voiceCache.has(text)) return voiceCache.get(text);
     // Skip if already fetching this exact text
